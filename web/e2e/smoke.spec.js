@@ -79,6 +79,22 @@ test.describe('desktop', () => {
     expect(overflow).toBe(false);
     expect(mask).toBe('none');
   });
+
+  test('species chips scroll with arrow buttons and the mouse wheel', async ({ page }) => {
+    await page.goto('/#site=0436');
+    const row = page.getByRole('radiogroup', { name: 'Species' });
+    const left = page.getByRole('button', { name: 'Scroll species left' });
+    const right = page.getByRole('button', { name: 'Scroll species right' });
+    await expect(right).toBeVisible();
+    await expect(left).toHaveCount(0);
+    await right.click();
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(left).toBeVisible();
+    await row.evaluate((el) => (el.scrollLeft = 0));
+    await row.hover();
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  });
 });
 
 test('Chrome reports the app as installable', async ({ page, browserName }) => {
